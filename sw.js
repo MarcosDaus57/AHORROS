@@ -1,4 +1,4 @@
-const C='nube-v5',A=['./','index.html','icon-192.png'];
+const C='nube-v6',A=['./','index.html','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 // Red primero: si hay internet siempre carga la versión más nueva; sin internet usa la guardada

@@ -339,4 +339,9 @@ addEventListener('load',()=>setTimeout(go_,250));
 if('launchQueue'in window)launchQueue.setConsumer(async p=>{for(const f of p.files||[]){restore(await f.getFile())}});
 if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(async r=>{try{if(r.periodicSync&&(await navigator.permissions.query({name:'periodic-background-sync'})).state=='granted')await r.periodicSync.register('actualizar',{minInterval:864e5})}catch(e){}})})();
 </script>
+<script>
+(()=>{const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');
+if(app||!/Android/i.test(navigator.userAgent))return;
+const prev=render;render=function(){prev();if(tab==0)document.getElementById('v').insertAdjacentHTML('beforeend','<div class="g" style="text-align:center"><b>📲 Instala la app en tu Android</b><p style="margin:6px 0 12px;opacity:.7;font-size:13px">Descarga el APK, ábrelo y toca Instalar.</p><a href="NubeGastos.apk" download="NubeGastos.apk" style="display:block;padding:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;text-decoration:none">Descargar APK</a></div>')};render()})();
+</script>
 </body></html>

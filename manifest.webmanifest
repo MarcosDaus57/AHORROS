@@ -1,6 +1,12 @@
 {
+ "id": "/AHORROS/",
  "name": "Nube Gastos",
  "short_name": "Nube Gastos",
+ "description": "Controla tus gastos, cuotas y reto de ahorro en dólares.",
+ "categories": [
+  "finance",
+  "productivity"
+ ],
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

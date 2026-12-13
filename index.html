@@ -41,7 +41,7 @@ nav{align-items:center;justify-content:space-around;border:1px solid var(--l)}na
 nav .add{flex:none;width:58px;height:58px;border-radius:50%;background:var(--a);color:#fff;justify-content:center;margin-top:-30px;box-shadow:0 10px 24px color-mix(in srgb,var(--a) 50%,transparent)}.add svg{width:28px;height:28px}
 dialog{margin:auto auto 0;width:100%;max-width:520px;border:0;border-radius:30px 30px 0 0;padding:22px 18px 30px;color:var(--t);background:var(--bg)}dialog::backdrop{background:#0008;backdrop-filter:blur(6px)}
 button:active{transform:scale(.96)}:focus-visible{outline:3px solid var(--a)}
-</style><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+</style><style>@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2')}</style>
 <style>
 body{font-family:Nunito,ui-rounded,Roboto,sans-serif}h1,h2,.big{font-weight:900}
 .nota{border-radius:28px;padding:18px;margin-bottom:12px;border:2px solid color-mix(in srgb,var(--a) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--a) 22%,var(--c)),var(--c))}
@@ -51,32 +51,14 @@ body{font-family:Nunito,ui-rounded,Roboto,sans-serif}h1,h2,.big{font-weight:900}
 </style><style>header{gap:10px;min-height:48px}header .ib,#v>.ib{margin-top:0;margin-bottom:0;width:44px;height:44px}#v>h1{line-height:44px;margin-bottom:14px}</style></head><body>
 <main id="v"></main><nav id="n"></nav>
 <script>
-const $=id=>document.getElementById(id),K='nubegastos',f=n=>'$'+n.toFixed(2),
+const $=id=>document.getElementById(id),K='nubegastos',LOC='en-US',f=n=>'$'+n.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2}),f0=n=>'$'+n.toLocaleString(LOC,{maximumFractionDigits:2}),
 iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
 day=s=>new Date(s+'T12:00'),nice=s=>day(s).toLocaleDateString('es',{day:'numeric',month:'short'}),
 sum=a=>a.reduce((s,x)=>s+x.v,0),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const seed=`Waikiki,4/6,14.83,2026-12-12
-Shoe Box,2/6,25.64,2026-12-13
-Skayle Hogar,2/3,8.33,2026-12-19
-La Tienda del Pintor Hogar,1/3,9.69,2026-12-19
-Inversiones Samar,1/3,11.66,2026-12-20
-DM Accesorios,1/3,16.66,2026-12-23
-Waikiki,5/6,14.83,2026-12-26
-Shoe Box,3/6,25.64,2026-12-27
-Skayle Hogar,3/3,8.35,2027-01-02
-La Tienda del Pintor Hogar,2/3,9.69,2027-01-02
-Inversiones Samar,2/3,11.66,2027-01-03
-DM Accesorios,2/3,16.66,2027-01-06
-Waikiki,6/6,14.83,2027-01-09
-Shoe Box,4/6,25.64,2027-01-10
-La Tienda del Pintor Hogar,3/3,9.71,2027-01-16
-Inversiones Samar,3/3,11.68,2027-01-17
-DM Accesorios,3/3,16.68,2027-01-20
-Shoe Box,5/6,25.64,2027-01-24
-Shoe Box,6/6,25.69,2027-02-07`.split('\n').map((l,i)=>{const[n,c,v,d]=l.split(',');return{id:i,n,c,v:+v,d,p:0}});
+const seed=[];
 let S={q:seed,g:[],b:0,a:'#0a7aff',dk:matchMedia('(prefers-color-scheme: dark)').matches},tab=0,mem=true;
 try{const s=localStorage.getItem(K);if(s)S=JSON.parse(s)}catch(e){mem=false}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));mem=true}catch(e){mem=false}};
+let save=()=>{try{localStorage.setItem(K,JSON.stringify(S));mem=true}catch(e){mem=false}};
 let row=x=>{const late=!x.p&&x.d<iso(new Date());return`<div class="r ${x.p?'done':''} ${late?'late':''}"><button class="ck" aria-label="Marcar pagada" onclick="pay(${x.id})"></button><div><b>${esc(x.n)}</b><small>${nice(x.d)}, cuota ${x.c}${late?', vencida':''}</small></div><b>${f(x.v)}</b><button class="x" aria-label="Borrar" onclick="del('q',${x.id},this)">✕</button></div>`};
 let cat;
 function render(){
@@ -172,10 +154,10 @@ if(tab==0){const pend=S.q.filter(x=>!x.p).sort((a,b)=>a.d.localeCompare(b.d)),to
 late=pend.filter(x=>x.d<hoy),in14=pend.filter(x=>x.d<=iso(new Date(+now+13*864e5))),libre=S.b-sum(S.q.filter(x=>x.d.startsWith(m)))-sum(S.g.filter(x=>x.d.startsWith(m))),n=nota(mk(1));
 v.innerHTML=`<header><div><small>${now.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small><h1>${S.n?'Hola, '+esc(S.n):'Tu dinero'}</h1></div><button class="g ib" aria-label="Ajustes" onclick="go(4)">${ic('gear')}</button></header>
 ${n&&S.seen!=m?`<div class="g">${n}<button onclick="ajuste('seen','${m}')">Entendido</button></div>`:''}
-<div class="hero">Pendiente en cuotas<div class="big">${f(sum(pend))}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="split"><span>${pct}% pagado</span><span>${pend.length} cuotas restantes</span></div></div>
+<div class="hero">${S.b?`Disponible este mes<div class="big">${f(libre)}</div>`:`Pendiente en cuotas<div class="big">${f(sum(pend))}</div>`}<div class="bar"><i style="width:${pct}%"></i></div><div class="split"><span>${pct}% de cuotas pagado</span><span>${pend.length} cuotas restantes</span></div></div>
 <div class="g">${nx?`<small>${late.length?'Pago vencido':'Próximo pago'}</small>${row(nx)}`:'Estás al día. No tienes cuotas pendientes.'}</div>
 <div class="days">${[...Array(14)].map((_,i)=>{const d=new Date(+now+i*864e5);return`<div class="${pend.some(x=>x.d==iso(d))?'has':''}">${d.toLocaleDateString('es',{weekday:'narrow'}).toUpperCase()}<b>${d.getDate()}</b></div>`}).join('')}</div>
-<div class="g split"><div><small>En 14 días</small><h2 style="margin:0">${f(sum(in14))}</h2></div><div style="text-align:right" onclick="go(4)"><small>Disponible este mes</small><h2 style="margin:0">${S.b?f(libre):'Definir'}</h2></div></div>
+<div class="g split"><div><small>En 14 días</small><h2 style="margin:0">${f(sum(in14))}</h2></div><div style="text-align:right" onclick="go(4)"><small>${S.b?'Pendiente total':'Disponible este mes'}</small><h2 style="margin:0">${S.b?f(sum(pend)):'Definir'}</h2></div></div>
 <div class="g">💡 ${late.length?`Paga primero lo vencido: ${f(sum(late))}.`:S.b&&libre<0?`Vas ${f(-libre)} por encima de tu presupuesto.`:`Aparta ${f(sum(in14)/2)} por semana y cubrirás tus próximos pagos.`}</div>
 <div class="split"><h2>Siguientes</h2><button class="x" onclick="go(1)">Ver todas</button></div><div class="g">${pend.slice(1,5).map(row).join('')||'Nada más por ahora.'}</div>`}
 if(tab==2){const a=S.g.slice().sort((a,b)=>b.d.localeCompare(a.d)),mes=a.filter(x=>x.d.startsWith(m));
@@ -200,7 +182,7 @@ return r+'</div>'};
 const oldRow=row;
 row=x=>oldRow(x).replace(/<button class="x"[\s\S]*?<\/button>/,'').replace('<div><b>',`<div class="info" role="button" tabindex="0" onclick="det(${x.id})"><b>`).replace(`onclick="pay(${x.id})"`,x.p?`onclick="det(${x.id})"`:`onclick="pay(${x.id})"`);
 document.body.insertAdjacentHTML('beforeend','<dialog id="dt"></dialog>');
-function det(id){const x=S.q.find(x=>x.id==id);$('dt').innerHTML=`<h2 style="margin:0">${esc(x.n)}</h2><p class="m">Cuota ${x.c}, vence ${nice(x.d)}${x.p?', pagada '+nice(x.pd||x.d):''}</p><div class="big">${f(x.v)}</div><button class="p" onclick="pay(${id});$('dt').close()">${x.p?'Deshacer pago':'Marcar como pagada'}</button><p></p><button style="color:#e5484d" onclick="kill(${id},this)">Eliminar permanentemente</button><p></p><button onclick="$('dt').close()">Cerrar</button>`;$('dt').showModal()}
+function det(id){const x=S.q.find(x=>x.id==id);$('dt').innerHTML=`<h2 style="margin:0">${esc(x.n)}</h2><p class="m">Cuota ${x.c}, vence ${nice(x.d)}${x.p?', pagada '+nice(x.pd||x.d):''}</p><div class="big">${f(x.v)}</div><button class="p" onclick="pay(${id});$('dt').close()">${x.p?'Deshacer pago':'Marcar como pagada'}</button><p></p><button style="color:#e5484d" onclick="kill(${id},this)">Eliminar</button><p></p><button onclick="$('dt').close()">Cerrar</button>`;$('dt').showModal()}
 function kill(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Se borrará también del historial. Toca para confirmar';return}S.q=S.q.filter(x=>x.id!=id);save();$('dt').close();render()}
 const lastRender=render;
 render=function(){lastRender();const v=$('v');
@@ -286,7 +268,7 @@ const mood=!pend.length?'dormida':pend.some(x=>x.d<hoy)?'preocupada':more()||(S.
 v.querySelectorAll('.g.hi .nubi').forEach(e=>e.outerHTML=nubi(S.hide?'tapada':mood))}
 if(tab<4){const eye=`<button class="g ib" style="${tab?'float:right':'margin-left:auto'}" aria-label="${S.hide?'Mostrar':'Ocultar'} montos" onclick="S.hide=!S.hide;save();render()"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z${S.hide?'M4 3l16 18':''}"/></svg></button>`;
 const gear=tab==0&&v.querySelector('header button');gear?gear.insertAdjacentHTML('beforebegin',eye):v.insertAdjacentHTML('afterbegin',eye)}
-if(S.hide){const w=document.createTreeWalker(v,4);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/\$\d+(\.\d+)?/g,'$••••')}};
+if(S.hide){const w=document.createTreeWalker(v,4);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/\$-?[\d,]+(\.\d+)?/g,'$••••')}};
 
 document.head.insertAdjacentHTML('beforeend','<style>.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}.cal button{height:44px;padding:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.cal button.sel{outline:2px solid var(--a)}.cal i{width:6px;height:6px;border-radius:50%;margin-top:3px}.dots{display:flex;gap:3px;height:9px}.nav2{display:flex;align-items:center;justify-content:space-between}.nav2 button{width:44px}.seg button{padding:8px 4px}</style>');
 let cm=mk(0),cd='',cf='t';
@@ -303,51 +285,73 @@ ${Object.keys(NOM).filter(k=>cf=='t'||cf==k).map(k=>`<div class="split"><span><s
 <div class="g"><b>${cd?nice(cd):'Todo el mes'}</b>${list.map(x=>`<div class="r"><span style="color:${COL[x.t]}">●</span><div>${esc(x.n)}<small>${nice(x.d)}, ${NOM[x.t].toLowerCase()}</small></div><b>${f(x.v)}</b></div>`).join('')||'<p class="m">Sin movimientos.</p>'}</div>
 <h2>Gastos anotados</h2>`;
 const hero=$('v').querySelector('.hero');hero.insertAdjacentHTML('afterend',html);hero.remove();
-if(S.hide){const w=document.createTreeWalker($('v'),4);let t;while(t=w.nextNode())t.nodeValue=t.nodeValue.replace(/\$\d+(\.\d+)?/g,'$••••')}};
+if(S.hide){const w=document.createTreeWalker($('v'),4);let t;while(t=w.nextNode())t.nodeValue=t.nodeValue.replace(/\$-?[\d,]+(\.\d+)?/g,'$••••')}};
 render();
-</script><style>#ah{width:min(96vw,520px);max-height:92vh;box-sizing:border-box;padding:14px;border:0;border-radius:20px;background:Canvas;color:CanvasText}
-#ahg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:10px}#ahg button{padding:0;margin:0;min-width:0;width:100%;height:34px;font-size:12px;border:1px solid #8886;border-radius:6px;background:transparent;color:inherit}
-#ahg button.ok{background:#c9a0ff;color:#000;font-weight:700}</style>
-<dialog id="ah"></dialog>
+</script><dialog id="ah" aria-labelledby="aht"></dialog>
+<style>
+#ah{width:min(96vw,520px);max-height:92vh;margin:auto;padding:14px;border:0;border-radius:26px;background:var(--bg);color:var(--t)}
+#ah::backdrop{background:#0008;backdrop-filter:blur(6px)}
+#ah .top{position:sticky;top:-14px;z-index:2;margin:-14px -14px 0;padding:14px 14px 8px;background:var(--bg)}
+#ah .hd,#ah .sum{display:flex;justify-content:space-between;gap:10px}#ah .hd{align-items:center}#ah .hd b{font-size:20px}
+#ah .cl{width:44px;height:44px;min-height:44px;flex:none;margin:0;padding:0;border-radius:50%;display:grid;place-items:center}
+#ah .sum{align-items:flex-end;margin:8px 0 8px}#ah .sum .big{font-size:30px;letter-spacing:-1px}
+#ahb{position:relative;height:16px;border-radius:99px;background:#8883;overflow:hidden}
+#ahb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 55%,#fff));transition:width .6s}
+#ahb s{position:absolute;top:0;bottom:0;width:2px;background:#fff9}
+#ahm{text-align:center;font-weight:800;margin:8px 0 0}
+#ah .ahs{display:flex;gap:6px;padding:5px;border-radius:18px;background:#8882;margin:10px 0}
+#ah .ahs button{flex:1;margin:0;padding:8px 0;border:0;border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center}
+#ah .ahs button.on{background:var(--a);color:#fff}#ah .ahs button.on small{color:#fff}
+#ah .tl{display:flex;gap:8px;margin:6px 0}#ah .tl button{flex:1;margin:0;padding:9px 8px;font-size:14px}
+#ah .tl button[aria-pressed=true]{background:var(--a);color:#fff;border-color:transparent}
+#ah .row2{display:flex;gap:8px;align-items:center;margin:6px 0}#ah .row2 input{margin:0;flex:1;min-width:0}#ah .row2 button{width:auto;margin:0;flex:none}
+#ahg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+#ahg button{margin:0;padding:0;min-width:0;height:58px;font-size:19px;line-height:1.1;border-radius:14px;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ahg button small{font-size:11px;font-weight:400}#ahg button:active{transform:scale(.92)}
+#ahg button.ok{background:var(--a);color:#fff;border-color:transparent;font-weight:800}#ahg button.ok small{color:#ffffffd0}
+#ahg.hm button.ok{display:none}
+#ahg button.pick{outline:3px solid var(--a);outline-offset:2px;animation:ahp 1s ease-in-out 3}#ahg button.pop{animation:ahpop .4s}
+@keyframes ahp{50%{transform:scale(1.12)}}@keyframes ahpop{40%{transform:scale(1.25)}}
+.conf{position:fixed;pointer-events:none;font-size:22px;z-index:99}
+@media(prefers-reduced-motion:reduce){#ahb i{transition:none}#ahg button{animation:none!important}}
+</style>
 <script>
-(()=>{const d=document.getElementById('ah');
-const info=()=>{const n=S.ahn||200,m=(S.ah||[]).filter(x=>x<=n),t=n*(n+1)/2,s=m.reduce((a,b)=>a+b,0);return{n,m,t,s}};
-function draw(){const {n,m,t,s}=info();d.style.colorScheme=S.dk?'dark':'light';
-d.innerHTML=`<header class="ahh"><b>🐷 Reto de ahorro</b><button class="ahx" aria-label="Cerrar" onclick="this.closest('dialog').close()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-<p>Ahorrado <b>${f(s)}</b> de ${f(t)}<br>Faltan ${f(t-s)} · ${m.length}/${n} casillas</p><progress max="${t}" value="${s}" style="width:100%"></progress>
-<div class="ahs">${[50,100,200].map(x=>`<button class="${x==n?'on':''}" aria-pressed="${x==n}" onclick="ahPlan(${x})"><b>1–${x}</b><small>$${(x*(x+1)/2).toLocaleString('en-US')}</small></button>`).join('')}</div>
-<div id="ahg">${Array.from({length:n},(_,i)=>`<button class="${m.includes(i+1)?'ok':''}" aria-pressed="${m.includes(i+1)}" onclick="ahTap(${i+1})">${i+1}</button>`).join('')}</div>`}
-window.ahTap=x=>{const a=S.ah||[];S.ah=a.includes(x)?a.filter(y=>y!=x):[...a,x];save();const p=d.scrollTop;draw();d.scrollTop=p;render()};
-window.ahPlan=x=>{S.ahn=x;save();draw();render()};
+(()=>{const d=$('ah'),PL=[50,52,100,200],R=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,
+hd=s=>S.hide?s.replace(/\$-?[\d,]+(\.\d+)?/g,'$••••'):s,rd=x=>Math.round(x*100)/100,
+info=()=>{const n=S.ahn||200,u=S.ahu>0?S.ahu:1,m=(S.ah||[]).filter(x=>x<=n),t=rd(n*(n+1)/2*u),s=rd(m.reduce((a,b)=>a+b,0)*u);return{n,u,m,t,s,pc:t?s/t*100:0}},
+msg=p=>p>=100?'🏆 ¡Meta cumplida!':p>=75?'🚀 ¡Ya casi llegas!':p>=50?'🔥 ¡Más de la mitad!':p>=25?'💪 ¡Vas con todo!':p>0?'🌱 ¡Buen comienzo!':'👆 Toca tu primer número',
+pcs=p=>(p>=10||p==0?Math.round(p):p.toFixed(1))+'%',bw=p=>p>0?Math.max(p,3):0,mile=p=>Math.floor(Math.min(p,100)/25),keep=()=>{const p=d.scrollTop;draw();d.scrollTop=p};
+function draw(){const{n,u,m,t,s,pc}=info();d.style.colorScheme=S.dk?'dark':'light';
+d.innerHTML=`<div class="top"><div class="hd"><b id="aht">🐷 Reto de ahorro</b><button class="cl" aria-label="Cerrar" onclick="$('ah').close()">${ic('x')}</button></div>
+<div class="sum"><div><small>Ahorrado</small><div class="big" id="ahs">${hd(f(s))}</div></div><div style="text-align:right"><small>Faltan <b id="ahf">${hd(f(t-s))}</b></small><br><small id="ahc">${m.length}/${n} casillas</small></div></div>
+<div id="ahb" role="progressbar" aria-label="Progreso del reto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pc)}"><i style="width:${bw(pc)}%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div>
+<div id="ahm" role="status">${msg(pc)} ${pcs(pc)}</div></div>
+<div class="ahs">${PL.map(x=>`<button class="${x==n?'on':''}" aria-pressed="${x==n}" onclick="ahPlan(${x})"><b>1–${x}</b><small>${hd(f0(x*(x+1)/2*u))}</small></button>`).join('')}</div>
+<div class="row2"><label for="ahu" class="m">Cada punto vale $</label><input id="ahu" type="number" inputmode="decimal" step="0.01" min="0.01" value="${u}" onchange="ahUnit(this.value)"></div>
+<div class="tl"><button onclick="ahRand()">🎲 Casilla al azar</button><button aria-pressed="false" onclick="ahHide(this)">Ocultar marcadas</button></div>
+<div class="row2"><input id="ahd" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Monto a abonar" placeholder="Abonar $"><button class="p" onclick="ahPay()">Abonar</button></div><p id="aher" class="m" role="status"></p>
+<div id="ahg">${Array.from({length:n},(_,i)=>{const k=i+1,ok=m.includes(k);return`<button class="${ok?'ok':''}" aria-pressed="${ok}" aria-label="Casilla ${k}, ${f0(k*u)}" onclick="ahTap(${k})">${ok?'✓ ':''}${k}${u!=1?`<small>${hd(f0(k*u))}</small>`:''}</button>`}).join('')}</div>`}
+function sync(){const{n,m,t,s,pc}=info(),b=$('ahb');$('ahs').textContent=hd(f(s));$('ahf').textContent=hd(f(t-s));$('ahc').textContent=m.length+'/'+n+' casillas';b.setAttribute('aria-valuenow',Math.round(pc));b.firstChild.style.width=bw(pc)+'%';$('ahm').textContent=msg(pc)+' '+pcs(pc)}
+function burst(b){if(R())return;const r=b.getBoundingClientRect();for(let k=0;k<12;k++){const e=document.createElement('span');e.className='conf';e.textContent=['💵','✨','🎉','💜'][k%4];e.style.left=r.left+'px';e.style.top=r.top+'px';d.appendChild(e);e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.random()*160-80}px,${Math.random()*-140+30}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>e.remove()}}
+window.ahTap=k=>{const b0=mile(info().pc),a=S.ah||[],on=!a.includes(k);S.ah=on?[...a,k]:a.filter(y=>y!=k);save();
+const b=d.querySelectorAll('#ahg button')[k-1];b.classList.toggle('ok',on);b.setAttribute('aria-pressed',on);b.firstChild.nodeValue=(on?'✓ ':'')+k;sync();
+if(on){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');navigator.vibrate&&navigator.vibrate(30);if(mile(info().pc)>b0)burst(b)}};
+window.ahPlan=x=>{S.ahn=x;save();keep()};window.ahUnit=v=>{S.ahu=Math.max(.01,+v||1);save();keep()};
+window.ahHide=b=>{const o=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',o);$('ahg').classList.toggle('hm',o)};
+window.ahRand=()=>{const L=[...d.querySelectorAll('#ahg button:not(.ok)')];if(!L.length){$('aher').textContent='¡Ya marcaste todas las casillas! 🏆';return}
+$('aher').textContent='';d.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));const b=L[Math.floor(Math.random()*L.length)];b.classList.add('pick');b.scrollIntoView({block:'center',behavior:R()?'auto':'smooth'})};
+window.ahPay=()=>{const{n,u}=info(),A=+$('ahd').value;if(!(A>0)){$('aher').textContent='Escribe cuánto abonaste.';return}
+let r=Math.floor(rd(A/u)),used=0,a=new Set(S.ah||[]),c=0;for(let k=n;k>=1&&r>0;k--)if(!a.has(k)&&k<=r){a.add(k);r-=k;used+=k;c++}
+if(!c){$('aher').textContent='Ese monto no alcanza para la casilla libre más pequeña.';return}
+S.ah=[...a];save();keep();$('aher').textContent=`Marqué ${c} casilla${c>1?'s':''}.`+(rd(A-used*u)>0?` Sobraron ${f(rd(A-used*u))} sin asignar.`:'')};
 window.ahOpen=()=>{draw();d.showModal()};
-const prev=render;render=function(){prev();if(tab==0){const {t,s}=info();document.getElementById('v').insertAdjacentHTML('beforeend',`<div class="g"><b>🐷 Reto de ahorro</b><p>${f(s)} de ${f(t)}</p><button class="p" onclick="ahOpen()">Marcar mi ahorro</button></div>`)}};
+d.addEventListener('close',()=>render());d.addEventListener('click',e=>{if(e.target===d)d.close()});
+const prev=render;render=function(){prev();if(tab!=0)return;const{n,m,t,s,pc}=info(),v=$('v'),h=v.querySelector('.g.hi'),
+c=`<div class="g"><div class="split"><b>🐷 Reto de ahorro</b><b>${pcs(pc)}</b></div><div class="bar"><i style="width:${bw(pc)}%"></i></div><div class="split"><small>${hd(f(s))} de ${hd(f(t))}</small><small>${m.length}/${n} casillas</small></div><button class="p" style="margin-top:10px" onclick="ahOpen()">Marcar mi ahorro</button></div>`;
+h?h.insertAdjacentHTML('afterend',c):v.insertAdjacentHTML('beforeend',c)};
 render()})();
 </script>
-<style>#ahb{height:22px;border-radius:99px;background:#8883;overflow:hidden;margin:8px 0}#ahb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b,#7c3aed);background-size:200% 100%;animation:ahf 2s linear infinite;transition:width .7s}
-@keyframes ahf{to{background-position:-200% 0}}
-#ahg button{transition:transform .12s}#ahg button:active{transform:scale(.85)}#ahg button.ok{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;border-color:transparent}
-#ahg button.pop{animation:ahp .5s}@keyframes ahp{40%{transform:scale(1.5) rotate(8deg)}}
-.conf{position:fixed;pointer-events:none;font-size:22px;z-index:9}#ahm{text-align:center;font-weight:700;margin:6px 0}
-@media (prefers-reduced-motion:reduce){#ahb i,#ahg button.pop{animation:none}}</style>
-<script>
-(()=>{const d=document.getElementById('ah');let last=0;
-function deco(){const bar=d.querySelector('progress');if(!bar)return;const pc=bar.value/bar.max*100;
-const msg=pc>=100?'🏆 ¡Meta cumplida!':pc>=75?'🚀 ¡Ya casi llegas!':pc>=50?'🔥 ¡Más de la mitad!':pc>=25?'💪 ¡Vas con todo!':pc>0?'🌱 ¡Buen comienzo!':'👆 Toca tu primer número';
-bar.outerHTML=`<div id="ahb" role="progressbar" aria-valuenow="${Math.round(pc)}"><i style="width:${last}%"></i></div><div id="ahm">${msg} ${pc.toFixed(1)}%</div>`;
-const i=d.querySelector('#ahb i');i.offsetWidth;i.style.width=pc+'%';last=pc}
-const tap=window.ahTap,open_=window.ahOpen,plan=window.ahPlan;
-window.ahOpen=()=>{last=0;open_();deco()};
-window.ahPlan=x=>{plan(x);deco()};
-window.ahTap=n=>{tap(n);deco();const b=d.querySelectorAll('#ahg button')[n-1];if(!b.classList.contains('ok'))return;
-b.classList.add('pop');navigator.vibrate&&navigator.vibrate(30);
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-const r=b.getBoundingClientRect();for(let k=0;k<12;k++){const s=document.createElement('span');s.className='conf';s.textContent=['💵','✨','🎉','💜'][k%4];s.style.left=r.left+'px';s.style.top=r.top+'px';d.appendChild(s);
-s.animate([{transform:'none',opacity:1},{transform:`translate(${Math.random()*160-80}px,${Math.random()*-140+30}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>s.remove()}}})();
-</script>
-<style>#ah .ahh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;margin:-14px -14px 0;padding:12px 14px;background:Canvas;z-index:2}#ah .ahh b{font-size:20px}
-#ah .ahx{width:46px;height:46px;min-height:46px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:#ef4444;box-shadow:0 4px 14px #ef444466;display:grid;place-items:center}#ah .ahx svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
-#ah .ahs{display:flex;gap:6px;padding:5px;border-radius:18px;background:#8882;margin:10px 0}#ah .ahs button{flex:1;margin:0;padding:8px 0;border:0;border-radius:14px;background:transparent;color:inherit;display:flex;flex-direction:column;align-items:center}#ah .ahs button.on small{color:#fff}#ah .ahs button.on{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff}
-#ah #ahg{grid-template-columns:repeat(5,1fr);gap:8px}#ah #ahg button{height:58px;min-height:58px;font-size:19px;border-radius:14px;touch-action:manipulation}</style>
+
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <script>
 (()=>{const go_=()=>{const a=new URLSearchParams(location.search).get('a');
@@ -360,6 +364,51 @@ if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(async r=>{try{
 <script>
 (()=>{const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');
 if(app||/iPhone|iPad|iPod/i.test(navigator.userAgent))return;
-const prev=render;render=function(){prev();if(tab==0)document.querySelector('#v header').insertAdjacentHTML('afterend','<div class="g" style="text-align:center"><b>📲 Instala la app en tu Android</b><p style="margin:6px 0 12px;opacity:.7;font-size:13px">Descarga el APK, ábrelo y toca Instalar.</p><a href="NubeGastos.apk" download="NubeGastos.apk" style="display:block;padding:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;text-decoration:none">Descargar APK</a></div>')};render()})();
+const prev=render;render=function(){prev();if(tab==0)document.querySelector('#v header').insertAdjacentHTML('afterend','<div class="g" style="text-align:center"><b>📲 Instala la app en tu Android</b><p style="margin:6px 0 12px;opacity:.7;font-size:13px">Descarga el APK, ábrelo y toca Instalar.</p><a href="Nube_Gastos.apk" download="Nube_Gastos.apk" style="display:block;padding:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;text-decoration:none">Descargar APK</a></div>')};render()})();
+</script>
+<style>
+:root{--m:#55627a}small{font-size:13px}nav button{font-size:12.5px}
+.fl{display:block;font-size:12.5px;font-weight:800;color:var(--m);margin:8px 2px 3px}
+#ud{position:fixed;left:16px;right:16px;max-width:488px;margin:auto;bottom:calc(96px + env(safe-area-inset-bottom));z-index:99;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:#1c2747;color:#fff;box-shadow:0 10px 30px #0006}
+#ud[hidden]{display:none}#ud button{width:auto;background:none;border:0;color:#8cc4ff;font-weight:800;padding:6px 8px}
+#ob{max-width:420px;margin:auto;border-radius:28px;padding:22px}#ob .nubi{display:block;margin:0 auto 6px}
+</style>
+<script>
+(()=>{const today=()=>iso(new Date()),tom=()=>iso(new Date(Date.now()+864e5));
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});S.t0=S.t0||today();
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key=='Enter'||e.key==' ')&&t.matches&&t.matches('[role=button]:not(button)')){e.preventDefault();t.click()}});
+// Etiquetas visibles en lugar de placeholders
+let uid=0;const labelize=root=>root.querySelectorAll('input[placeholder]:not([type=checkbox]):not([type=file]):not([aria-label])').forEach(i=>{const p=i.getAttribute('placeholder'),pv=i.previousElementSibling;
+if(!p||i.closest('#ah,#ob'))return;if(pv&&/^(SMALL|LABEL)$/.test(pv.tagName)){i.setAttribute('aria-label',pv.textContent);return}
+if(p[0]=='$'){i.setAttribute('aria-label','Monto');return}
+if(!i.id)i.id='i'+(++uid);const l=document.createElement('label');l.className='fl';l.htmlFor=i.id;l.textContent=p;i.before(l);i.setAttribute('placeholder','')});
+// Deshacer en lugar de confirmar
+document.body.insertAdjacentHTML('beforeend','<div id="ud" role="status" hidden><span></span><button>Deshacer</button></div>');
+let ut;const undo=(k,x,i,t)=>{clearTimeout(ut);const u=$('ud');u.hidden=false;u.firstElementChild.textContent=t;u.lastElementChild.onclick=()=>{S[k].splice(Math.min(i,S[k].length),0,x);save();u.hidden=true;render()};ut=setTimeout(()=>u.hidden=true,6000)};
+del=function(k,id){const i=S[k].findIndex(x=>x.id==id),x=S[k][i];if(!x)return;S[k].splice(i,1);save();render();undo(k,x,i,'Gasto eliminado')};
+kill=function(id){const i=S.q.findIndex(x=>x.id==id),x=S.q[i];if(!x)return;S.q.splice(i,1);save();$('dt').close();render();undo('q',x,i,'Cuota eliminada')};
+// Respaldo
+const b0=backup;backup=()=>{b0();S.bk=today();save();render()};
+// Recordatorios de cuotas
+const due=()=>S.q.filter(x=>!x.p&&x.d<=tom()).sort((a,b)=>a.d.localeCompare(b.d)),NT='Notification'in window;
+const s0=save;save=()=>{s0();try{caches.open('nube-data').then(c=>c.put('reminders.json',new Response(JSON.stringify(S.q.filter(x=>!x.p).map(x=>({n:x.n,v:x.v,d:x.d,c:x.c}))))))}catch(e){}};
+async function notify(l){const r=await navigator.serviceWorker.ready,h=today(),late=l.filter(x=>x.d<h),hoy=l.filter(x=>x.d==h),man=l.filter(x=>x.d==tom()),t=[];
+if(late.length)t.push(late.length+' vencida'+(late.length>1?'s':'')+' ('+f(sum(late))+')');if(hoy.length)t.push(hoy.length+' hoy ('+f(sum(hoy))+')');if(man.length)t.push(man.length+' mañana ('+f(sum(man))+')');
+r.showNotification('Cuotas por pagar',{body:t.join(' · '),icon:'icon-192.png',badge:'icon-192.png',tag:'cuotas-'+h})}
+function remind(){if(!S.rem||!NT||Notification.permission!='granted'||S.remd==today())return;const l=due();if(l.length){S.remd=today();save();notify(l).catch(()=>{})}}
+window.remOn=async()=>{if(!NT)return;if(await Notification.requestPermission()!='granted')return;S.rem=1;save();
+try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('recordatorios',{minInterval:864e5});const l=due();l.length?await notify(l):r.showNotification('Avisos activados',{body:'Te avisaré cuando una cuota esté por vencer.',icon:'icon-192.png'})}catch(e){}render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)remind()});
+const r2=render;render=function(){r2();labelize($('v'));
+if(tab==0){const dias=Math.floor((Date.now()-day(S.bk||S.t0))/864e5);if(S.q.length+S.g.length&&dias>=30)$('v').querySelector('header').insertAdjacentHTML('afterend',`<div class="g"><b>🛟 Llevas ${dias} días sin respaldo</b><p>Tus datos viven solo en este teléfono. Descarga una copia.</p><button class="p" onclick="backup()">Descargar respaldo</button></div>`);remind()}
+if(tab==4){const on=S.rem&&NT&&Notification.permission=='granted',bb=$('v').querySelector('[onclick="backup()"]');
+$('v').insertAdjacentHTML('beforeend',`<div class="g"><b>🔔 Recordatorios de cuotas</b><p><small>Aviso cuando una cuota vence hoy, mañana o ya venció.${NT?'':' Este navegador no soporta avisos.'}</small></p><button class="${on?'':'p'}" onclick="remOn()">${on?'Avisos activados · probar':'Activar avisos'}</button></div>`);
+bb&&bb.insertAdjacentHTML('beforebegin',`<p><small>${S.bk?'Último respaldo: '+nice(S.bk):'Aún no has descargado un respaldo.'}</small></p>`)}};
+labelize($('sh'));
+// Primera vez: bienvenida en lugar de datos precargados
+if(!S.ob&&!S.q.length&&!S.g.length&&!S.n&&!S.b){document.body.insertAdjacentHTML('beforeend',`<dialog id="ob" aria-labelledby="obt">${nubi('feliz')}<h2 id="obt" style="text-align:center;margin:0 0 4px">¡Hola! Soy Nubi</h2><p class="m" style="text-align:center;margin-bottom:10px">Te ayudo con tus cuotas, gastos y ahorro. Todo se guarda solo en tu teléfono.</p><label class="fl" for="obn">¿Cómo te llamas?</label><input id="obn" autocomplete="given-name"><label class="fl" for="obb">Presupuesto mensual en $ (opcional)</label><input id="obb" type="number" inputmode="decimal" min="0"><button class="p" onclick="obGo()">Empezar</button><p></p><button onclick="obGo(1)">Saltar</button><p></p><button onclick="$('obf').click()">Ya tengo un respaldo</button><input id="obf" type="file" accept=".json" hidden onchange="restore(this.files[0]);$('ob').close()"></dialog>`);
+window.obGo=s=>{if(!s){S.n=$('obn').value.trim();S.b=Math.max(0,+$('obb').value||0)}S.ob=1;save();$('ob').close();render()};
+$('ob').addEventListener('cancel',()=>{S.ob=1;save()});setTimeout(()=>$('ob').showModal(),400)}
+render()})();
 </script>
 </body></html>
